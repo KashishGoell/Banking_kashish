@@ -1,0 +1,31 @@
+# All core banking acceptance checks pass (B1 to B7)
+
+$ docker compose --profile test run --rm smoke 2>&1 | grep -E 'Environment|\[(PASS|FAIL)\] (Platform|B[1-7])|checks passed'
+  [PASS] Platform | all services report healthy via /health/services - 8/8 healthy
+Environment: REAL Azure OpenAI + Azure Blob Storage
+  [PASS] Platform | gateway never exposes /internal routes
+  [PASS] Platform | errors are structured JSON with correlation_id
+  [PASS] B1 | protected endpoint without token returns 401
+  [PASS] B1 | register + login returns a JWT; /auth/me returns 200
+  [PASS] B1 | invalid token returns 401
+  [PASS] B2 | account opening requires a customer profile (customer-service call)
+  [PASS] B2 | customer profile created with simulated e-KYC - stored id ••••234F
+  [PASS] B2 | savings + current accounts opened with generated number and zero balance - AUR8233946481, AUR2195300054
+  [PASS] B3 | deposit and withdraw update the balance - balance 9500.0
+  [PASS] B3 | withdrawal above balance rejected with a clear message - Insufficient funds: available balance is INR 9,500.00, requested INR 999,999.00
+  [PASS] B4 | transfer debits source and credits destination - A=7000.0 B=2500.0
+  [PASS] B4 | repeating the same requestId does not double-debit
+  [PASS] B4 | reusing a requestId for a different transfer is rejected (409)
+  [PASS] B4 | transfer response does not reveal the other customer's balance
+  [PASS] B5 | statement newest first with running balance - [('TRANSFER_OUT', 7000.0), ('WITHDRAWAL', 9500.0), ('DEPOSIT', 10000.0)]
+  [PASS] B5 | date filter works - today=3 future=0
+  [PASS] B6 | transfer API returns without waiting for notification-service - 65 ms
+  [PASS] B6 | notification recorded for sender and receiver via RabbitMQ
+  [PASS] B6 | login events also produce notifications
+  [PASS] B7 | customer A reading customer B's account gets 403
+  [PASS] B7 | customer A reading customer B's statement gets 403
+  [PASS] B7 | customer A cannot move money from B's account (403)
+  [PASS] B7 | document management is ADMIN-only (403 for customers)
+  [PASS] B7 | notifications list only the caller's own
+45/45 checks passed
+

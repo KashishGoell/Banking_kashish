@@ -7,7 +7,7 @@
 | Document store | **Azure Blob Storage**, container `bank-policies` (owned by document-service) | Required by the brief. Versionable, cheap, with access controlled by keys/RBAC. |
 | Embeddings | Azure OpenAI `text-embedding-3-small` (1536 dimensions) | Good quality per dollar (USD 0.02 per 1M tokens). |
 | Vector DB | **Qdrant v1.12** in a local container, cosine distance, payload indexes on `blob_path` and `document_name` | Fast filtered deletes for re-ingestion, a built-in dashboard for evidence, a simple REST API. |
-| Chat | Azure OpenAI `gpt-4o-mini`, JSON mode | Low cost and latency, strong instruction following. |
+| Chat | Azure OpenAI `gpt-4.1-mini`, JSON mode | Low cost and latency, strong instruction following. (gpt-4o-mini no longer accepts new deployments.) |
 
 ## Documents (`sample-docs/`)
 
@@ -42,8 +42,8 @@ Original, project-specific content for the fictional Aurora Bank. Answers cannot
 
 ## Query pipeline (`assistant.answer_policy_question`)
 
-1. The question is masked for PII, embedded, and the **top-k = 4** chunks are retrieved by cosine similarity.
-2. **Threshold 0.40:** if no chunk scores at least that, the reply is *"I could not find this in the bank's documents."* The audit records outcome `NOT_FOUND_BELOW_THRESHOLD` and **0 chat tokens**: the model is never asked to guess.
+1. The question is masked for PII, embedded, and the **top-k = 2** chunks are retrieved (chosen in E4) by cosine similarity.
+2. **Threshold 0.35** (calibrated in E4): if no chunk scores at least that, the reply is *"I could not find this in the bank's documents."* The audit records outcome `NOT_FOUND_BELOW_THRESHOLD` and **0 chat tokens**: the model is never asked to guess.
 3. The context is built from passing chunks (≤ 3,000 tokens), each labelled `[document: … | page: … | chunk: …]`, and the prompt is rendered from `rag-answer v3.0`.
 4. The chat model answers in JSON. The answer is schema-validated (one repair retry if needed), then grounding-enforced.
 5. The response includes the `answer`, the verified `sources` (document, page, chunk ID, blob path, score), `confidence`, retrieval diagnostics (all top-k scores), `usage`, the prompt version and a disclaimer.

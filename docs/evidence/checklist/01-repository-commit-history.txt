@@ -1,0 +1,81 @@
+# Repository with commit history
+
+$ git log --oneline --graph --decorate
+* 7fb36fb (HEAD -> main, origin/main) Real-Azure fixes, evidence screenshots, checklist tooling
+* 5e0d90b Documentation: README, architecture, use cases, LLM, prompts, RAG, experiments, governance
+* 253e177 Postman collection
+* 70a4151 Seed, smoke tests, env setup and CI test harness
+* b05bb35 Glassmorphism web UI
+* 0ebcce7 Bank policy documents and evaluation set
+* 9fd981a Versioned prompt templates
+* 29a83f7 AI assistant: RAG pipeline, guardrails, tool calling, audit, experiments
+* e8a2190 Document service on Azure Blob Storage
+* b00d6e1 API gateway with JWT validation, rate limiting and correlation IDs
+* 40f7733 Core banking services: auth, customer, account, transaction, notification
+* 005d6a9 Project scaffolding: compose, env template, ignore rules
+
+$ git ls-files | wc -l
+142
+
+$ git ls-files | head -60
+.dockerignore
+.env.example
+.gitattributes
+.gitignore
+README.md
+docker-compose.yml
+docs/01-use-cases.md
+docs/02-llm-fundamentals.md
+docs/03-prompt-engineering.md
+docs/04-rag.md
+docs/05-experiments.md
+docs/06-governance.md
+docs/architecture.md
+docs/evidence/README.md
+docs/evidence/SUBMISSION-CHECKLIST.md
+docs/evidence/screenshots/01-login-page.png
+docs/evidence/screenshots/02-customerB-register-form.png
+docs/evidence/screenshots/03-customerB-profile-kyc-input.png
+docs/evidence/screenshots/04-customerB-profile-kyc-verified.png
+docs/evidence/screenshots/05-customerB-open-current-account.png
+docs/evidence/screenshots/06-customerB-account-opened-zero-balance.png
+docs/evidence/screenshots/07-customerA-register-form.png
+docs/evidence/screenshots/08-customerA-profile-kyc-input.png
+docs/evidence/screenshots/09-customerA-profile-kyc-verified.png
+docs/evidence/screenshots/10-customerA-open-savings-account.png
+docs/evidence/screenshots/11-customerA-account-opened-zero-balance.png
+docs/evidence/screenshots/12-customerA-deposit-input.png
+docs/evidence/screenshots/13-customerA-withdraw-above-balance-rejected.png
+docs/evidence/screenshots/14-customerA-transfer-input.png
+docs/evidence/screenshots/15-customerA-transfer-completed.png
+docs/evidence/screenshots/16-customerA-transfer-resent-same-requestId-not-applied-twice.png
+docs/evidence/screenshots/17-customerA-dashboard-after-transfer.png
+docs/evidence/screenshots/18-customerA-statement-newest-first-running-balance.png
+docs/evidence/screenshots/19-customerA-notifications-transfer-sent.png
+docs/evidence/screenshots/20-B7-customerA-reads-customerB-account-403.png
+docs/evidence/screenshots/21a-B1-no-token-401.png
+docs/evidence/screenshots/21b-B1-valid-token-200.png
+docs/evidence/screenshots/22-assistant-page.png
+docs/evidence/screenshots/23-AI-policy-answer-with-citation.png
+docs/evidence/screenshots/24-AI-overseas-card-charges-cited.png
+docs/evidence/screenshots/25-AI-multi-document-loan-eligibility.png
+docs/evidence/screenshots/26-AI-not-found-no-model-call.png
+docs/evidence/screenshots/27-AI-tool-call-explain-transactions.png
+docs/evidence/screenshots/28-AI-PII-masked-and-injection-blocked.png
+docs/evidence/screenshots/29-AI-PII-masked-answer.png
+docs/evidence/screenshots/30-AI-out-of-scope-refused.png
+docs/evidence/screenshots/31-AI-action-request-refused.png
+docs/evidence/screenshots/32-AI-other-customer-data-refused.png
+docs/evidence/screenshots/33-AI-human-escalation-ticket.png
+docs/evidence/screenshots/34-assistant-light-theme.png
+docs/evidence/screenshots/35-customerB-dashboard-received-2500-and-notification.png
+docs/evidence/screenshots/36-mobile-responsive-login.png
+docs/evidence/smoke-test-results.md
+eval/evaluation-set.csv
+eval/evaluation-set.json
+eval/results/E1_prompt_design.csv
+postman/aurora-bank.postman_collection.json
+prompts/judge-unsupported.v1.yaml
+prompts/model-only.v1.yaml
+prompts/rag-answer.v1.yaml
+

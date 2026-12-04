@@ -8,7 +8,7 @@ changelog:
   - "2.0: structured system prompt with role, scope, grounding, refusals, tone and JSON format"
   - "1.0: plain one-line prompt (E1 baseline)"
 parameters:
-  temperature: 0.1
+  temperature: 0.0
   top_p: 1.0
   max_tokens: 500
   response_format: json_object

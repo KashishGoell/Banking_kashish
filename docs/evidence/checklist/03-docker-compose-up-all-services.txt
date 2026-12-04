@@ -1,0 +1,86 @@
+# docker compose up starts every service
+
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
+SERVICE                STATUS                       PORTS
+account-db             Up About an hour (healthy)   5432/tcp
+account-service        Up About an hour (healthy)   8000/tcp
+ai-assistant-service   Up 6 minutes (healthy)       8000/tcp
+ai-db                  Up About an hour (healthy)   5432/tcp
+api-gateway            Up About an hour (healthy)   0.0.0.0:8081->8000/tcp, [::]:8081->8000/tcp
+auth-db                Up About an hour (healthy)   5432/tcp
+auth-service           Up About an hour (healthy)   8000/tcp
+customer-db            Up About an hour (healthy)   5432/tcp
+customer-service       Up About an hour (healthy)   8000/tcp
+document-service       Up 56 minutes (healthy)      8000/tcp
+notification-db        Up About an hour (healthy)   5432/tcp
+notification-service   Up About an hour (healthy)   8000/tcp
+qdrant                 Up About an hour (healthy)   0.0.0.0:6333->6333/tcp, [::]:6333->6333/tcp
+rabbitmq               Up About an hour (healthy)   0.0.0.0:15672->15672/tcp, [::]:15672->15672/tcp
+transaction-db         Up About an hour (healthy)   5432/tcp
+transaction-service    Up About an hour (healthy)   8000/tcp
+web-ui                 Up 15 minutes (healthy)      0.0.0.0:3001->80/tcp, [::]:3001->80/tcp
+
+$ curl -s http://localhost:8081/health/services | python -m json.tool
+{
+    "status": "healthy",
+    "services": {
+        "auth": {
+            "status": "healthy",
+            "service": "auth-service",
+            "database": "up",
+            "latency_ms": 27.3
+        },
+        "customer": {
+            "status": "healthy",
+            "service": "customer-service",
+            "database": "up",
+            "latency_ms": 19.6
+        },
+        "account": {
+            "status": "healthy",
+            "service": "account-service",
+            "database": "up",
+            "latency_ms": 20.4
+        },
+        "transaction": {
+            "status": "healthy",
+            "service": "transaction-service",
+            "database": "up",
+            "outbox_pending": 0,
+            "latency_ms": 20.0
+        },
+        "notification": {
+            "status": "healthy",
+            "service": "notification-service",
+            "database": "up",
+            "broker_consumer": "connected",
+            "events_processed": 51,
+            "latency_ms": 28.5
+        },
+        "document": {
+            "status": "healthy",
+            "service": "document-service",
+            "blob_storage": "connected",
+            "container": "bank-policies",
+            "latency_ms": 267.3
+        },
+        "ai-assistant": {
+            "status": "healthy",
+            "service": "ai-assistant-service",
+            "vector_db": "up",
+            "vector_points": 10,
+            "audit_db": "up",
+            "azure_openai_configured": true,
+            "blob_storage_configured": true,
+            "azure_openai_is_azure_host": true,
+            "blob_is_azure_host": true,
+            "chat_deployment": "gpt-4.1-mini",
+            "embedding_deployment": "text-embedding-3-small",
+            "latency_ms": 36.0
+        },
+        "api-gateway": {
+            "status": "healthy"
+        }
+    }
+}
+

@@ -1,0 +1,21 @@
+# Five or more documents present in Azure Blob Storage
+
+$ CS=$(grep -E '^AZURE_STORAGE_CONNECTION_STRING=' .env | tail -1 | cut -d= -f2-); az storage blob list --container-name bank-policies --connection-string "$CS" --query '[].{name:name, size:properties.contentLength, type:properties.contentSettings.contentType, modified:properties.lastModified}' -o table
+Name                                   Size    Modified
+-------------------------------------  ------  -------------------------
+card-dispute-procedure.txt             3293    2026-12-04T11:28:55+00:00
+customer-privacy-policy.txt            2240    2026-12-04T11:28:55+00:00
+fees-and-charges-schedule.pdf          4301    2026-12-04T11:28:53+00:00
+personal-loan-eligibility-policy.docx  37990   2026-12-04T11:28:54+00:00
+safe-deposit-locker-policy.txt         1702    2026-12-04T11:55:40+00:00
+savings-account-terms.pdf              4851    2026-12-04T11:28:53+00:00
+
+$ T=$(token admin@aurora.bank "$ADMIN_PW"); curl -s http://localhost:8081/documents -H "Authorization: Bearer $T" | json "print('container:', d['container'], '| documents:', d['count']); [print(' -', x['blob_path'], x['size'], 'bytes, uploaded', x['upload_date']) for x in d['documents']]"
+container: bank-policies | documents: 6
+ - bank-policies/card-dispute-procedure.txt 3293 bytes, uploaded 2026-12-04T11:28:54.628213+00:00
+ - bank-policies/customer-privacy-policy.txt 2240 bytes, uploaded 2026-12-04T11:28:55.178668+00:00
+ - bank-policies/fees-and-charges-schedule.pdf 4301 bytes, uploaded 2026-12-04T11:28:53.491539+00:00
+ - bank-policies/personal-loan-eligibility-policy.docx 37990 bytes, uploaded 2026-12-04T11:28:54.054985+00:00
+ - bank-policies/safe-deposit-locker-policy.txt 1702 bytes, uploaded 2026-12-04T11:55:39.667655+00:00
+ - bank-policies/savings-account-terms.pdf 4851 bytes, uploaded 2026-12-04T11:28:52.929368+00:00
+

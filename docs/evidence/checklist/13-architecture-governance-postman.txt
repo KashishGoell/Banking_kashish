@@ -1,0 +1,60 @@
+# Architecture document, governance note and Postman collection included
+
+$ ls -la docs/*.md postman/
+-rw-r--r-- 1 Administrator 197121  3356 Dec  4 15:56 docs/01-use-cases.md
+-rw-r--r-- 1 Administrator 197121  5207 Dec  4 17:20 docs/02-llm-fundamentals.md
+-rw-r--r-- 1 Administrator 197121  5891 Dec  4 15:56 docs/03-prompt-engineering.md
+-rw-r--r-- 1 Administrator 197121  5319 Dec  4 17:20 docs/04-rag.md
+-rw-r--r-- 1 Administrator 197121  7599 Dec  4 17:20 docs/05-experiments.md
+-rw-r--r-- 1 Administrator 197121  8544 Dec  4 15:57 docs/06-governance.md
+-rw-r--r-- 1 Administrator 197121 10736 Dec  4 15:56 docs/architecture.md
+
+postman/:
+total 84
+drwxr-xr-x 1 Administrator 197121     0 Dec  4 14:32 .
+drwxr-xr-x 1 Administrator 197121     0 Dec  4 17:20 ..
+-rw-r--r-- 1 Administrator 197121 79168 Dec  4 15:59 aurora-bank.postman_collection.json
+
+$ wc -w docs/architecture.md docs/06-governance.md
+ 1503 docs/architecture.md
+ 1106 docs/06-governance.md
+ 2609 total
+
+$ python -c "import json; c=json.load(open('postman/aurora-bank.postman_collection.json')); print('Postman folders:'); [print(' -', f['name'], '(%d requests)' % len(f['item'])) for f in c['item']]"
+Postman folders:
+ - 0 Health (2 requests)
+ - 1 Auth (B1) (7 requests)
+ - 2 Profile & accounts (B2) (6 requests)
+ - 3 Money movement (B3, B4) (7 requests)
+ - 4 Statement (B5) (2 requests)
+ - 5 Notifications (B6) (2 requests)
+ - 6 Data isolation (B7) (4 requests)
+ - 7 Admin: documents & ingestion (RAG) (6 requests)
+ - 8 AI assistant (11 requests)
+ - 9 Guardrails (7 requests)
+ - 10 Governance (admin) (4 requests)
+
+$ MSYS_NO_PATHCONV=1 docker run --rm --network aurora-bank_default -v "$(pwd -W 2>/dev/null || pwd):/etc/newman" postman/newman:6-alpine run postman/aurora-bank.postman_collection.json --working-dir /etc/newman --env-var baseUrl=http://api-gateway:8000 --env-var adminPassword="$ADMIN_PW" --reporters cli --reporter-cli-no-console --reporter-cli-no-success-assertions 2>&1 | tail -22
+↳ All customers
+  GET http://api-gateway:8000/customers [200 OK, 8.55kB, 29ms]
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 58 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 58 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  3 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                 80 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 35.6s                                        │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 108.65kB (approx)                           │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 582ms [min: 8ms, max: 4.8s, s.d.: 1103ms] │
+└──────────────────────────────────────────────────────────────────┘
+

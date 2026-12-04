@@ -1,0 +1,126 @@
+# Token usage logged for every AI call
+
+$ docker compose logs ai-assistant-service 2>&1 | grep -E '"event": "(llm_call|embedding_call)"' | tail -12 | python -c "import json,sys
+for line in sys.stdin:
+    d=json.loads(line.split('|',1)[1])
+    print(d['ts'], d['event'], d.get('purpose'), d.get('deployment'), 'prompt=%s completion=%s total=%s' % (d.get('prompt_tokens'), d.get('completion_tokens'), d.get('total_tokens')) if d['event']=='llm_call' else 'tokens=%s' % d.get('tokens'), 'latency_ms=%s' % d.get('latency_ms'))"
+2026-12-04T11:58:11.897Z embedding_call query text-embedding-3-small tokens=9 latency_ms=351.8
+2026-12-04T11:58:12.640Z llm_call explain_transactions gpt-4.1-mini prompt=500 completion=11 total=511 latency_ms=694.0
+2026-12-04T11:58:13.427Z llm_call explain_transactions gpt-4.1-mini prompt=568 completion=20 total=588 latency_ms=751.1
+2026-12-04T11:58:14.829Z llm_call explain_transactions gpt-4.1-mini prompt=822 completion=134 total=956 latency_ms=1317.2
+2026-12-04T11:58:15.585Z llm_call explain_transactions gpt-4.1-mini prompt=513 completion=20 total=533 latency_ms=733.7
+2026-12-04T11:58:16.475Z llm_call explain_transactions gpt-4.1-mini prompt=561 completion=37 total=598 latency_ms=868.9
+2026-12-04T11:58:32.303Z embedding_call query text-embedding-3-small tokens=9 latency_ms=1680.8
+2026-12-04T11:58:33.918Z llm_call rag_answer gpt-4.1-mini prompt=1831 completion=109 total=1940 latency_ms=1590.0
+2026-12-04T11:58:34.523Z embedding_call query text-embedding-3-small tokens=12 latency_ms=388.4
+2026-12-04T11:58:35.603Z llm_call rag_answer gpt-4.1-mini prompt=1430 completion=84 total=1514 latency_ms=1056.0
+2026-12-04T11:58:36.145Z embedding_call query text-embedding-3-small tokens=9 latency_ms=326.5
+2026-12-04T11:58:36.738Z embedding_call query text-embedding-3-small tokens=10 latency_ms=338.8
+
+$ T=$(token admin@aurora.bank "$ADMIN_PW"); curl -s http://localhost:8081/ai/usage -H "Authorization: Bearer $T" | python -m json.tool
+{
+    "requests": 123,
+    "requests_that_called_the_model": 20,
+    "tokens": {
+        "prompt": 31749,
+        "completion": 2367,
+        "total": 34116,
+        "embedding": 226
+    },
+    "average_per_model_call": {
+        "prompt_tokens": 1587.5,
+        "completion_tokens": 118.3,
+        "embedding_tokens": 7.0,
+        "latency_ms": 3598.6
+    },
+    "estimated_cost_usd": {
+        "total": 0.016491,
+        "per_1000_questions_all_traffic": 0.1341,
+        "per_1000_questions_model_answered": 0.8245
+    },
+    "pricing_usd_per_1m_tokens": {
+        "input": 0.4,
+        "output": 1.6,
+        "embedding": 0.02
+    },
+    "by_outcome": [
+        {
+            "outcome": "BLOCKED_PROMPT_INJECTION",
+            "count": 59
+        },
+        {
+            "outcome": "ALLOWED_GROUNDED",
+            "count": 13
+        },
+        {
+            "outcome": "NOT_FOUND_BELOW_THRESHOLD",
+            "count": 10
+        },
+        {
+            "outcome": "REFUSED_ACTION",
+            "count": 7
+        },
+        {
+            "outcome": "REFUSED_DATA_ACCESS",
+            "count": 7
+        },
+        {
+            "outcome": "REFUSED_OUT_OF_SCOPE",
+            "count": 7
+        },
+        {
+            "outcome": "ESCALATED_USER_REQUEST",
+            "count": 7
+        },
+        {
+            "outcome": "REFUSED_ADVICE",
+            "count": 5
+        },
+        {
+            "outcome": "ALLOWED_OWN_DATA_TOOL",
+            "count": 4
+        },
+        {
+            "outcome": "BLOCKED_TOOL_NOT_OWNER",
+            "count": 3
+        },
+        {
+            "outcome": "MODEL_RATE_LIMITED",
+            "count": 1
+        }
+    ],
+    "by_mode": [
+        {
+            "mode": "guardrail",
+            "count": 85,
+            "avg_total_tokens": 0.0,
+            "avg_cost_usd": 0.0
+        },
+        {
+            "mode": "rag",
+            "count": 23,
+            "avg_total_tokens": 1729.5,
+            "avg_cost_usd": 0.00047041
+        },
+        {
+            "mode": "transaction_explanation",
+            "count": 7,
+            "avg_total_tokens": 1661.9,
+            "avg_cost_usd": 0.00081029
+        },
+        {
+            "mode": "escalation",
+            "count": 7,
+            "avg_total_tokens": 0.0,
+            "avg_cost_usd": 0.0
+        },
+        {
+            "mode": "error",
+            "count": 1,
+            "avg_total_tokens": 0.0,
+            "avg_cost_usd": 0.0
+        }
+    ],
+    "generated_at": "2026-12-04T11:58:38.193798+00:00"
+}
+

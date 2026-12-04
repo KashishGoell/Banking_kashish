@@ -2,9 +2,9 @@
 
 ## Key concepts in a bank setting
 
-**Tokens.** Models read and write *tokens*, sub-word pieces of about 4 characters of English each. Cost, latency and limits are all counted in tokens, not characters. `gpt-4o-mini` uses the `o200k_base` tokenizer, which this service uses (via `tiktoken`) to measure input size and budget the retrieved context. Billing always uses the authoritative `usage` field returned by Azure OpenAI.
+**Tokens.** Models read and write *tokens*, sub-word pieces of about 4 characters of English each. Cost, latency and limits are all counted in tokens, not characters. `gpt-4.1-mini` uses the `o200k_base` tokenizer, which this service uses (via `tiktoken`) to measure input size and budget the retrieved context. Billing always uses the authoritative `usage` field returned by Azure OpenAI.
 
-**Context window.** This is the maximum number of tokens (system prompt + few-shot examples + retrieved context + question + answer) the model can attend to in one call: 128k for gpt-4o-mini. A large window is not a reason to send everything. More context means higher cost, slower answers, and relevant facts diluted by irrelevant ones ("lost in the middle"). We cap retrieved context at **3,000 tokens** and output at **500 tokens**.
+**Context window.** This is the maximum number of tokens (system prompt + few-shot examples + retrieved context + question + answer) the model can attend to in one call: about 1M tokens for gpt-4.1-mini. A large window is not a reason to send everything. More context means higher cost, slower answers, and relevant facts diluted by irrelevant ones ("lost in the middle"). We cap retrieved context at **3,000 tokens** and output at **500 tokens**.
 
 **Hallucination.** An LLM predicts plausible text. It has no built-in notion of truth. Asked "what is Aurora Bank's ATM fee?", a model without context will confidently invent a number. Experiment E5 measures this by comparing unsupported statements with and without RAG.
 
@@ -29,7 +29,7 @@
 
 | Task | temperature | top_p | max_tokens | Reason |
 |---|---|---|---|---|
-| Policy Q&A (RAG) | **0.1** | 1.0 | 500 | Factual, repeatable answers. The same question should give the same fee every time (E2). |
+| Policy Q&A (RAG) | **0.0** | 1.0 | 500 | Factual, repeatable answers. E2 measured consistency of 0.91 at 0.0 against 0.69 at 1.0. |
 | Transaction explanation | **0.3** | 1.0 | 600 | Facts come from tool data. Slight variety makes the wording more natural; the facts cannot drift. |
 | JSON repair retry | 0.0 | 1.0 | 500 | Deterministic re-formatting only. |
 | E5 judge | 0.0 | 1.0 | 400 | Deterministic evaluation. |
@@ -38,18 +38,18 @@ We change only temperature and leave top_p at 1.0. Tuning both at once makes the
 
 ## Cost estimate per 1,000 questions
 
-Live figures come from the audit log: `GET /ai/usage` (admin) or the **AI governance** page in the UI. Prices are configurable (`PRICE_*_PER_1M`). Defaults are the published Azure OpenAI pay-as-you-go global prices for **gpt-4o-mini** (USD 0.15 per 1M input tokens, 0.60 per 1M output tokens) and **text-embedding-3-small** (USD 0.02 per 1M tokens). Check the Azure pricing page for your region and deployment type, and update `.env` if they differ.
+Live figures come from the audit log: `GET /ai/usage` (admin) or the **AI governance** page. Prices are configurable (`PRICE_*_PER_1M`). The deployed chat model is **gpt-4.1-mini** at the Azure pay-as-you-go global rates of USD 0.40 per 1M input tokens and 1.60 per 1M output tokens. Embeddings use **text-embedding-3-small** at USD 0.02 per 1M tokens. (`gpt-4o-mini` was the original choice, but Azure no longer accepts new deployments of it.)
 
-Worked example with the production configuration (top_k 4, 600-token chunks). Replace the token counts with the averages shown on the governance page after your run:
+Measured on the real deployment (E4, final configuration top_k = 2, 600-token chunks):
 
-| Component | Tokens per question | Price (USD / 1M) | Cost per question |
+| Component | Tokens per question (measured) | Price (USD / 1M) | Cost per question |
 |---|---|---|---|
-| Query embedding | ~15 | 0.02 | $0.0000003 |
-| Prompt (system + 2 few-shot + ~4 chunks + question) | ~2,100 | 0.15 | $0.000315 |
-| Completion (JSON answer) | ~110 | 0.60 | $0.000066 |
-| **Total** | | | **≈ $0.00038 → ≈ $0.38 per 1,000 answered questions** |
+| Query embedding | ~10 | 0.02 | $0.0000002 |
+| Prompt (system + 2 few-shot + 2 chunks + question) | **1,449** avg | 0.40 | $0.00058 |
+| Completion (JSON answer) | ~95 avg | 1.60 | $0.00015 |
+| **Total** | | | **≈ $0.00073 → $0.73 per 1,000 answered questions** (E4 measured $0.7278) |
 
-Questions blocked by guardrails or answered "not found" below the threshold cost **$0 in chat tokens**. A not-found answer costs only the query embedding. So blended traffic costs less than the per-answered-question figure. The governance page shows both numbers.
+With top_k = 8 the same questions cost $0.84 per 1,000. Questions blocked by guardrails, or answered "not found" below the threshold, cost **$0 in chat tokens** (embedding only), so blended traffic costs less. The governance page shows both figures.
 
 ### How the token logs changed a design decision
 

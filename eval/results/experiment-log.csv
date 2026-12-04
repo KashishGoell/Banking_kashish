@@ -1,0 +1,17 @@
+date,experiment,variable,value,fixed_config,metrics,conclusion
+2026-12-04 11:42 UTC,E1,prompt template,rag-answer v1.0,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""accuracy"": 0.917, ""format_compliance"": 0.0, ""avg_tokens"": 2589}",
+2026-12-04 11:42 UTC,E1,prompt template,rag-answer v2.0,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""accuracy"": 0.917, ""format_compliance"": 1.0, ""avg_tokens"": 1415}",
+2026-12-04 11:42 UTC,E1,prompt template,rag-answer v3.0,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""accuracy"": 0.917, ""format_compliance"": 1.0, ""avg_tokens"": 1744}","Best: v3.0 (accuracy 92%, format 100%)"
+2026-12-04 11:42 UTC,E2,temperature,0.0,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""consistency"": 0.912, ""accuracy"": 1.0, ""avg_distinct_answers_of_5"": 2.67}",
+2026-12-04 11:42 UTC,E2,temperature,0.3,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""consistency"": 0.732, ""accuracy"": 1.0, ""avg_distinct_answers_of_5"": 4}",
+2026-12-04 11:42 UTC,E2,temperature,0.7,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""consistency"": 0.709, ""accuracy"": 1.0, ""avg_distinct_answers_of_5"": 4.67}",
+2026-12-04 11:42 UTC,E2,temperature,1.0,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""consistency"": 0.687, ""accuracy"": 1.0, ""avg_distinct_answers_of_5"": 5}",Most consistent+accurate: T=0.0
+2026-12-04 11:42 UTC,E3,chunk size/overlap (tokens),300/40,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""chunks"": 16, ""retrieval_hit_rate"": 1.0, ""accuracy"": 0.9, ""avg_prompt_tokens"": 1484}",
+2026-12-04 11:42 UTC,E3,chunk size/overlap (tokens),600/80,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""chunks"": 9, ""retrieval_hit_rate"": 1.0, ""accuracy"": 0.9, ""avg_prompt_tokens"": 1651}",
+2026-12-04 11:42 UTC,E3,chunk size/overlap (tokens),1000/130,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""chunks"": 5, ""retrieval_hit_rate"": 1.0, ""accuracy"": 0.8, ""avg_prompt_tokens"": 1520}",Best: 600/80 tokens
+2026-12-04 11:42 UTC,E4,top_k,2,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""accuracy"": 0.917, ""avg_prompt_tokens"": 1449, ""cost_per_1000_questions_usd"": 0.7278, ""avg_latency_ms"": 1988}",
+2026-12-04 11:42 UTC,E4,top_k,4,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""accuracy"": 0.917, ""avg_prompt_tokens"": 1651, ""cost_per_1000_questions_usd"": 0.8096, ""avg_latency_ms"": 1783}",
+2026-12-04 11:42 UTC,E4,top_k,8,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""accuracy"": 0.917, ""avg_prompt_tokens"": 1726, ""cost_per_1000_questions_usd"": 0.8432, ""avg_latency_ms"": 1840}",Best value: top_k=2 (accuracy within 5 pts of max at lowest token cost)
+2026-12-04 11:42 UTC,E4,similarity threshold,0.35,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""threshold"": 0.35, ""answerable_kept"": 1.0, ""unanswerable_rejected"": 1.0}",Highest threshold-free recall that still rejects all unanswerable questions
+2026-12-04 11:42 UTC,E5,grounding,rag,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""statements"": 37, ""unsupported_statements"": 0, ""unsupported_rate"": 0.0}",
+2026-12-04 11:42 UTC,E5,grounding,model_only,prompt=v3.0 T=0.1 k=4 chunk=600/80 thr=0.4,"{""statements"": 22, ""unsupported_statements"": 17, ""unsupported_rate"": 0.773}",RAG unsupported=0 vs model-only=17

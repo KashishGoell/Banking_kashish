@@ -27,12 +27,12 @@ class Settings(BaseSettings):
     # RAG settings
     chunk_size_tokens: int = 600
     chunk_overlap_tokens: int = 80
-    top_k: int = 4
-    similarity_threshold: float = 0.40
+    top_k: int = 2
+    similarity_threshold: float = 0.35
     max_context_tokens: int = 3000
 
     # Generation settings (policy Q&A: factual -> low temperature)
-    temperature: float = 0.1
+    temperature: float = 0.0
     top_p: float = 1.0
     max_output_tokens: int = 500
     # Transaction explanation: slightly warmer for natural phrasing, facts still come from tool data

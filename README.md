@@ -30,9 +30,9 @@ Full design: [docs/architecture.md](docs/architecture.md).
 
 **Azure OpenAI**
 
-1. Azure Portal → *Create a resource* → **Azure OpenAI** → pick a region that offers `gpt-4o-mini` and `text-embedding-3-small`.
+1. Azure Portal → *Create a resource* → **Azure OpenAI** → pick a region that offers `gpt-4.1-mini` and `text-embedding-3-small`.
 2. Open the resource → **Go to Azure AI Foundry portal** → *Deployments* → **Deploy model**:
-   * `gpt-4o-mini`, deployment name **`gpt-4o-mini`** (chat)
+   * `gpt-4.1-mini`, deployment name **`gpt-4.1-mini`** (chat). Deployment type *Data Zone Standard* or *Global Standard*, about 20K-150K TPM. If you hit `InsufficientQuota`, choose another deployment type or a lower TPM.
    * `text-embedding-3-small`, deployment name **`text-embedding-3-small`** (embeddings, 1536 dimensions)
 3. Resource → *Keys and Endpoint*: copy **Endpoint** and **Key 1**.
 

@@ -1,0 +1,30 @@
+# Vector database populated; ingestion re-run does not duplicate chunks
+
+$ T=$(token admin@aurora.bank "$ADMIN_PW"); curl -s http://localhost:8081/ai/vector-stats -H "Authorization: Bearer $T" | json "print('collection', d['collection'], '| points (chunks):', d['points'], '| distance:', d['distance'], d['vector_size'], 'dims'); [print(f\" - {x['document_name']:<42} chunks={x['chunks']:<3} pages={x['pages']}\") for x in d['documents']]"
+collection bank_policies | points (chunks): 10 | distance: cosine 1536 dims
+ - card-dispute-procedure.txt                 chunks=2   pages=3
+ - customer-privacy-policy.txt                chunks=1   pages=2
+ - fees-and-charges-schedule.pdf              chunks=2   pages=3
+ - personal-loan-eligibility-policy.docx      chunks=2   pages=3
+ - safe-deposit-locker-policy.txt             chunks=1   pages=2
+ - savings-account-terms.pdf                  chunks=2   pages=3
+
+$ T=$(token admin@aurora.bank "$ADMIN_PW"); echo '--- ingestion run #1'; curl -s -X POST http://localhost:8081/ai/ingest -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{}' | json "print('summary', d['summary'], '| total points', d['total_points_in_collection'])"; echo '--- ingestion run #2 (re-run)'; curl -s -X POST http://localhost:8081/ai/ingest -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{}' | json "print('summary', d['summary'], '| total points', d['total_points_in_collection'])"
+--- ingestion run #1
+summary {'new': 0, 'updated': 0, 'unchanged': 6, 'removed': 0, 'error': 0} | total points 10
+--- ingestion run #2 (re-run)
+summary {'new': 0, 'updated': 0, 'unchanged': 6, 'removed': 0, 'error': 0} | total points 10
+
+$ curl -s http://localhost:${QDRANT_PORT:-6333}/collections/bank_policies | python -c "import json,sys; r=json.load(sys.stdin)['result']; print('Qdrant direct: points_count =', r['points_count'], '| status =', r['status'])"
+Qdrant direct: points_count = 10 | status = green
+
+$ docker compose logs ai-assistant-service 2>&1 | grep -E 'ingestion_(document|completed)' | tail -8 | cut -c1-260
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:26.613Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "5ca8e490-3d39-4cbd-af1b-fe313a65ff5a", "event": "ingestion_completed", "collection": "bank_policies", "summary": {"new": 0, "upd
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:27.516Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "3908292b-9081-4226-80a8-2361da14463e", "event": "ingestion_document", "document_name": "card-dispute-procedure.txt", "blob_path"
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:27.775Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "3908292b-9081-4226-80a8-2361da14463e", "event": "ingestion_document", "document_name": "customer-privacy-policy.txt", "blob_path
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:28.038Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "3908292b-9081-4226-80a8-2361da14463e", "event": "ingestion_document", "document_name": "fees-and-charges-schedule.pdf", "blob_pa
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:28.303Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "3908292b-9081-4226-80a8-2361da14463e", "event": "ingestion_document", "document_name": "personal-loan-eligibility-policy.docx", 
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:28.561Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "3908292b-9081-4226-80a8-2361da14463e", "event": "ingestion_document", "document_name": "safe-deposit-locker-policy.txt", "blob_p
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:28.850Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "3908292b-9081-4226-80a8-2361da14463e", "event": "ingestion_document", "document_name": "savings-account-terms.pdf", "blob_path":
+ai-assistant-service-1  | {"ts": "2026-12-04T11:58:28.860Z", "level": "INFO", "service": "ai-assistant-service", "correlation_id": "3908292b-9081-4226-80a8-2361da14463e", "event": "ingestion_completed", "collection": "bank_policies", "summary": {"new": 0, "upd
+

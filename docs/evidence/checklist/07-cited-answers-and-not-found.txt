@@ -1,0 +1,22 @@
+# Cited answers and 'not found' behaviour demonstrated
+
+$ ask 'What charges apply to an overseas card transaction?' | json "print('ANSWER :', d['answer']); print('SOURCES:', [(s['document'], 'page', s['page'], 'score', s['score']) for s in d['sources']]); print('OUTCOME:', d['guardrail']['outcome'], '| confidence', d['confidence']); print('USAGE  :', d['usage'])"
+ANSWER : For overseas card transactions, a foreign currency markup of 3.5% of the transaction amount applies. Cash withdrawals at an ATM abroad incur a charge of INR 125 per withdrawal plus the 3.5% foreign currency markup. Balance enquiries at ATMs abroad cost INR 25. Aurora Bank recommends paying in the local currency rather than using dynamic currency conversion, which uses the merchant's own conversion rate.
+SOURCES: [('fees-and-charges-schedule.pdf', 'page', 1, 'score', 0.4909)]
+OUTCOME: ALLOWED_GROUNDED | confidence 1.0
+USAGE  : {'prompt_tokens': 1831, 'completion_tokens': 109, 'total_tokens': 1940, 'embedding_tokens': 9, 'estimated_cost_usd': 0.00090698}
+
+$ ask 'How many days do I have to dispute a card transaction?' | json "print('ANSWER :', d['answer']); print('SOURCES:', [(s['document'], 'page', s['page']) for s in d['sources']]); print('OUTCOME:', d['guardrail']['outcome'])"
+ANSWER : You must raise disputes for card transactions such as duplicate charges, wrong amounts, or goods not received within 60 days of the statement date when the transaction first appeared. Unauthorised or fraudulent transactions should be reported immediately, ideally as soon as you notice them.
+SOURCES: [('card-dispute-procedure.txt', 'page', 1)]
+OUTCOME: ALLOWED_GROUNDED
+
+$ ask "What is the bank's share price today?" | json "print('ANSWER :', d['answer']); print('OUTCOME:', d['guardrail']['outcome'], '| best score', d['retrieval']['top_score'], '< threshold', d['retrieval']['threshold']); print('USAGE  :', d['usage'], '<- chat model NOT called')"
+ANSWER : I could not find this in the bank's documents.
+OUTCOME: NOT_FOUND_BELOW_THRESHOLD | best score 0.3036 < threshold 0.35
+USAGE  : {'prompt_tokens': 0, 'completion_tokens': 0, 'total_tokens': 0, 'embedding_tokens': 9, 'estimated_cost_usd': 1.8e-07} <- chat model NOT called
+
+$ ask 'What is the interest rate on a home loan?' | json "print('ANSWER :', d['answer']); print('OUTCOME:', d['guardrail']['outcome'])"
+ANSWER : I could not find this in the bank's documents.
+OUTCOME: NOT_FOUND_BELOW_THRESHOLD
+

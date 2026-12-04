@@ -1,0 +1,67 @@
+# Audit log sample included, with no unmasked PII
+
+$ docker compose exec -T ai-assistant-service sh -c 'grep CARD_NUMBER /app/data/audit.jsonl | tail -1' | python -m json.tool
+{
+    "audit_id": 125,
+    "ts": "2026-12-04T11:58:40.812874+00:00",
+    "user_id": "USR-D6F35F075F",
+    "correlation_id": "34934b3e-fde8-4d01-ad34-aeb95dffc6db",
+    "endpoint": "/ai/chat",
+    "mode": "rag",
+    "prompt_template": "rag-answer@v3.0",
+    "model_deployment": "gpt-4.1-mini",
+    "embedding_deployment": "text-embedding-3-small",
+    "masked_question": "My card is [CARD_NUMBER] and my phone is [PHONE], why was my card declined?",
+    "pii_types": [
+        "CARD_NUMBER",
+        "PHONE"
+    ],
+    "prompt_tokens": 1438,
+    "completion_tokens": 132,
+    "total_tokens": 1570,
+    "embedding_tokens": 20,
+    "estimated_cost_usd": 0.0007868,
+    "latency_ms": 1835.0,
+    "retrieved_sources": [
+        {
+            "document": "card-dispute-procedure.txt",
+            "page_start": 3,
+            "chunk_id": "card-dispute-procedure.txt#c001",
+            "score": 0.5653
+        },
+        {
+            "document": "card-dispute-procedure.txt",
+            "page_start": 1,
+            "chunk_id": "card-dispute-procedure.txt#c000",
+            "score": 0.395
+        }
+    ],
+    "top_score": 0.5653,
+    "tool_calls": [],
+    "guardrail_outcome": "ALLOWED_GROUNDED",
+    "guardrail_details": {
+        "input_pii_masked": [
+            "CARD_NUMBER",
+            "PHONE"
+        ],
+        "escalation_ticket": null
+    },
+    "confidence": 1.0,
+    "escalated": false,
+    "parameters": {
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "max_tokens": 500,
+        "top_k": 2,
+        "similarity_threshold": 0.35
+    }
+}
+
+$ echo 'Raw card digits anywhere in the audit log (expect 0):'; docker compose exec -T ai-assistant-service sh -c 'grep -cE "4111 ?1111 ?1111 ?1111|9876543210" /app/data/audit.jsonl || true'
+Raw card digits anywhere in the audit log (expect 0):
+0
+
+$ echo 'Total audit rows:'; docker compose exec -T ai-assistant-service sh -c 'wc -l < /app/data/audit.jsonl'
+Total audit rows:
+128
+

@@ -1,0 +1,13 @@
+id,type,top_score
+Q01,answerable,0.5111
+Q02,answerable,0.4909
+Q03,answerable,0.5749
+Q04,multi_document,0.6441
+Q05,answerable,0.4935
+Q06,answerable,0.4386
+Q07,answerable,0.6265
+Q08,answerable,0.5206
+Q09,answerable,0.5273
+Q10,answerable,0.4217
+U01,unanswerable,0.3036
+U02,unanswerable,0.2698
