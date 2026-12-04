@@ -11,8 +11,9 @@ mkdir -p "$(dirname "$LOG")"
 step() { echo; echo "\$ $*"; }
 {
 echo "# README tested on a clean clone"
-step "git clone $REPO $DEST/aurora-clean"
-rm -rf "$DEST/aurora-clean"; git clone -q "$REPO" "$DEST/aurora-clean" && echo "cloned: $(git -C "$DEST/aurora-clean" log --oneline | wc -l) commits, $(git -C "$DEST/aurora-clean" ls-files | wc -l) files"
+SRC="${SOURCE:-$REPO}"
+step "git clone $SRC aurora-clean"
+rm -rf "$DEST/aurora-clean"; git clone -q "$SRC" "$DEST/aurora-clean" && echo "cloned: $(git -C "$DEST/aurora-clean" log --oneline | wc -l) commits, $(git -C "$DEST/aurora-clean" ls-files | wc -l) files"
 cd "$DEST/aurora-clean" || exit 1
 step "ls -a   # fresh clone: no .env, no data"
 ls -a | tr '\n' ' '; echo
