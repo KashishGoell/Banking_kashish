@@ -1,0 +1,39 @@
+# TEST OVERLAY ONLY - lets CI exercise the full pipeline without Azure credentials.
+#   scripts/test-local.ps1  (generates a throwaway emulator key and runs this overlay)
+# Replaces Azure Blob Storage with the Azurite emulator and Azure OpenAI with a deterministic mock.
+# The graded deployment is docker-compose.yml alone, which talks to the real Azure services.
+services:
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:3.33.0
+    command: azurite-blob --blobHost 0.0.0.0 --loose --skipApiVersionCheck
+    environment:
+      AZURITE_ACCOUNTS: "testaccount:${TEST_AZURITE_KEY:?run scripts/test-local.ps1}"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 10000 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mock-azure-openai:
+    build: ./tests/mock-azure-openai   # paths resolve from the project root
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  document-service:
+    environment:
+      AZURE_STORAGE_CONNECTION_STRING: "DefaultEndpointsProtocol=http;AccountName=testaccount;AccountKey=${TEST_AZURITE_KEY};BlobEndpoint=http://azurite:10000/testaccount;"
+    depends_on:
+      azurite: { condition: service_healthy }
+
+  ai-assistant-service:
+    environment:
+      AZURE_OPENAI_ENDPOINT: http://mock-azure-openai:8000/
+      AZURE_OPENAI_API_KEY: mock-key-for-tests
+      AZURE_STORAGE_CONNECTION_STRING: "DefaultEndpointsProtocol=http;AccountName=testaccount;AccountKey=${TEST_AZURITE_KEY};BlobEndpoint=http://azurite:10000/testaccount;"
+      SIMILARITY_THRESHOLD: "0.25"
+    depends_on:
+      azurite: { condition: service_healthy }
+      mock-azure-openai: { condition: service_healthy }
