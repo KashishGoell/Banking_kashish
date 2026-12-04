@@ -1,0 +1,16 @@
+# secrets - never commit
+.env
+*.env.local
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# runtime data
+services/*/data/
+*.db
+# misc
+node_modules/
+dist/
+.DS_Store
+docs/evidence/screenshots/.state.json

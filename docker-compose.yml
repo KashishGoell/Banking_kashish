@@ -1,0 +1,271 @@
+# Aurora Bank - AI-enabled banking microservices. Start everything with:  docker compose up -d --build
+# Azure is used ONLY for Azure OpenAI (chat + embeddings) and Azure Blob Storage (documents). Everything else runs locally.
+name: aurora-bank
+
+x-python-health: &python-health
+  test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=3).status == 200 else 1)"]
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U bank -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+x-common-env: &common-env
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (copy .env.example)}
+  JWT_ALGORITHM: HS256
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  # ------------------------------------------------------------------ infrastructure
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    ports: ["${RABBITMQ_UI_PORT:-15672}:15672"]          # management UI (guest/guest) - broker port stays internal
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    restart: unless-stopped
+    ports: ["${QDRANT_PORT:-6333}:6333"]            # dashboard: http://localhost:6333/dashboard
+    volumes: [qdrant_data:/qdrant/storage]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # one database per service - no shared database
+  auth-db:
+    <<: *postgres
+    environment: { POSTGRES_DB: auth, POSTGRES_USER: bank, POSTGRES_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in .env}" }
+    volumes: [auth_db:/var/lib/postgresql/data]
+  customer-db:
+    <<: *postgres
+    environment: { POSTGRES_DB: customers, POSTGRES_USER: bank, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: [customer_db:/var/lib/postgresql/data]
+  account-db:
+    <<: *postgres
+    environment: { POSTGRES_DB: accounts, POSTGRES_USER: bank, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: [account_db:/var/lib/postgresql/data]
+  transaction-db:
+    <<: *postgres
+    environment: { POSTGRES_DB: transactions, POSTGRES_USER: bank, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: [transaction_db:/var/lib/postgresql/data]
+  notification-db:
+    <<: *postgres
+    environment: { POSTGRES_DB: notifications, POSTGRES_USER: bank, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: [notification_db:/var/lib/postgresql/data]
+  ai-db:
+    <<: *postgres
+    environment: { POSTGRES_DB: ai, POSTGRES_USER: bank, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: [ai_db:/var/lib/postgresql/data]
+
+  # ------------------------------------------------------------------ microservices
+  auth-service:
+    build: ./services/auth-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://bank:${DB_PASSWORD}@auth-db:5432/auth
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@aurora.bank}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+    depends_on:
+      auth-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck: *python-health
+
+  customer-service:
+    build: ./services/customer-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://bank:${DB_PASSWORD}@customer-db:5432/customers
+    depends_on:
+      customer-db: { condition: service_healthy }
+    healthcheck: *python-health
+
+  account-service:
+    build: ./services/account-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://bank:${DB_PASSWORD}@account-db:5432/accounts
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in .env}
+      CUSTOMER_SERVICE_URL: http://customer-service:8000
+    depends_on:
+      account-db: { condition: service_healthy }
+      customer-service: { condition: service_healthy }
+    healthcheck: *python-health
+
+  transaction-service:
+    build: ./services/transaction-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://bank:${DB_PASSWORD}@transaction-db:5432/transactions
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      ACCOUNT_SERVICE_URL: http://account-service:8000
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      transaction-db: { condition: service_healthy }
+      account-service: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck: *python-health
+
+  notification-service:
+    build: ./services/notification-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://bank:${DB_PASSWORD}@notification-db:5432/notifications
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    volumes: [notification_files:/app/data]
+    depends_on:
+      notification-db: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck: *python-health
+
+  document-service:
+    build: ./services/document-service
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-bank-policies}
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+    healthcheck: *python-health
+
+  ai-assistant-service:
+    build:
+      context: .
+      dockerfile: services/ai-assistant-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgresql://bank:${DB_PASSWORD}@ai-db:5432/ai
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      AZURE_OPENAI_CHAT_DEPLOYMENT: ${AZURE_OPENAI_CHAT_DEPLOYMENT:-gpt-4.1-mini}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-text-embedding-3-small}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-1536}
+      AZURE_STORAGE_CONNECTION_STRING: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AZURE_STORAGE_CONTAINER: ${AZURE_STORAGE_CONTAINER:-bank-policies}
+      QDRANT_URL: http://qdrant:6333
+      CHUNK_SIZE_TOKENS: ${CHUNK_SIZE_TOKENS:-600}
+      CHUNK_OVERLAP_TOKENS: ${CHUNK_OVERLAP_TOKENS:-80}
+      TOP_K: ${TOP_K:-4}
+      SIMILARITY_THRESHOLD: ${SIMILARITY_THRESHOLD:-0.40}
+      TEMPERATURE: ${TEMPERATURE:-0.1}
+      TOP_P: ${TOP_P:-1.0}
+      MAX_OUTPUT_TOKENS: ${MAX_OUTPUT_TOKENS:-500}
+      EXPLAIN_TEMPERATURE: ${EXPLAIN_TEMPERATURE:-0.3}
+      MAX_INPUT_CHARS: ${MAX_INPUT_CHARS:-2000}
+      PROMPT_RAG_VERSION: ${PROMPT_RAG_VERSION:-3.0}
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE:-10}
+      ESCALATION_CONFIDENCE: ${ESCALATION_CONFIDENCE:-0.5}
+      PRICE_INPUT_PER_1M: ${PRICE_INPUT_PER_1M:-0.40}
+      PRICE_OUTPUT_PER_1M: ${PRICE_OUTPUT_PER_1M:-1.60}
+      PRICE_EMBEDDING_PER_1M: ${PRICE_EMBEDDING_PER_1M:-0.02}
+      ACCOUNT_SERVICE_URL: http://account-service:8000
+      TRANSACTION_SERVICE_URL: http://transaction-service:8000
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    volumes:
+      - ai_files:/app/data              # audit.jsonl
+      - ./prompts:/app/prompts:ro       # versioned prompt templates
+      - ./eval:/app/eval                # evaluation set + experiment results
+      - ./docs:/app/docs                # experiment runner updates docs/05-experiments.md
+    depends_on:
+      ai-db: { condition: service_healthy }
+      qdrant: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck: *python-health
+
+  api-gateway:
+    build: ./services/api-gateway
+    restart: unless-stopped
+    ports: ["${GATEWAY_PORT:-8080}:8000"]
+    environment:
+      <<: *common-env
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-3000}
+      GATEWAY_RATE_LIMIT_PER_MINUTE: ${GATEWAY_RATE_LIMIT_PER_MINUTE:-300}
+    depends_on:
+      auth-service: { condition: service_healthy }
+      customer-service: { condition: service_healthy }
+      account-service: { condition: service_healthy }
+      transaction-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+      document-service: { condition: service_healthy }
+      ai-assistant-service: { condition: service_healthy }
+    healthcheck: *python-health
+
+  web-ui:
+    build: ./web-ui
+    restart: unless-stopped
+    ports: ["${WEB_PORT:-3000}:80"]
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  # One-shot: uploads the 5 policy documents to Azure Blob through document-service and runs ingestion.
+  seed:
+    image: python:3.12-slim
+    restart: "no"
+    working_dir: /work
+    command: ["python", "scripts/seed_documents.py"]
+    environment:
+      GATEWAY_URL: http://api-gateway:8000
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@aurora.bank}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./scripts:/work/scripts:ro
+      - ./sample-docs:/work/sample-docs:ro
+    depends_on:
+      api-gateway: { condition: service_healthy }
+
+  # Optional: end-to-end smoke tests (docker compose --profile test run --rm smoke)
+  smoke:
+    image: python:3.12-slim
+    profiles: ["test"]
+    working_dir: /work
+    command: ["python", "scripts/smoke_test.py"]
+    environment:
+      GATEWAY_URL: http://api-gateway:8000
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@aurora.bank}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./scripts:/work/scripts:ro
+      - ./sample-docs:/work/sample-docs:ro
+      - ./docs/evidence:/work/docs/evidence
+    depends_on:
+      api-gateway: { condition: service_healthy }
+
+volumes:
+  auth_db:
+  customer_db:
+  account_db:
+  transaction_db:
+  notification_db:
+  ai_db:
+  qdrant_data:
+  notification_files:
+  ai_files:
