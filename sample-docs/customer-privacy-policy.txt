@@ -1,0 +1,24 @@
+Aurora Bank - Customer Privacy Policy (Version 5.0, effective 1 November 2026)
+
+1. What we collect
+Aurora Bank collects identity and contact details (name, date of birth, address, phone number, email), KYC documents (PAN, Aadhaar or passport), account and transaction data, device and app usage data, and the content of conversations with our support channels, including the AI assistant.
+
+2. Why we use it
+We use personal data to open and operate accounts, carry out transactions, meet KYC and anti-money-laundering obligations, prevent fraud, answer service requests, and improve our services. Marketing messages are sent only with your consent, which you can withdraw at any time in the app under Profile > Privacy > Communication preferences.
+
+3. Who we share it with
+We share data only where required: with credit information companies for credit reporting, with regulators and law-enforcement agencies when the law requires it, with card networks and payment systems to complete transactions, and with service providers bound by contract to protect it. Aurora Bank never sells customer data.
+
+--- Page 2 ---
+
+4. Retention
+Account and transaction records are kept for 10 years after the account is closed or the transaction is completed, as required by law. KYC records are kept for 10 years after the relationship ends. Conversations with the AI assistant are stored only in masked form (card numbers, ID numbers, phone numbers and email addresses are removed) and are deleted after 180 days.
+
+5. Your rights
+You can ask for a copy of the personal data we hold about you, ask us to correct inaccurate data, and withdraw consent for optional processing such as marketing. Requests are made in the app under Profile > Privacy or at any branch. We respond to requests within 30 days. Data that we must keep by law cannot be deleted before the retention period ends.
+
+6. Security
+Data is encrypted in transit and at rest. Staff access is limited to what their role needs and is logged. If a personal data breach is likely to harm you, we will inform you and the authorities within 72 hours of becoming aware of it.
+
+7. Contact
+Questions about this policy can be sent to the Data Protection Officer through the Privacy section of the app.

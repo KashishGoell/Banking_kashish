@@ -1,0 +1,36 @@
+Aurora Bank - Card Transaction Dispute and Unauthorised Transaction Procedure (Version 2.1, effective 1 August 2026)
+
+1. When to raise a dispute
+Raise a dispute if a card transaction on your statement is unauthorised (you did not make it), was charged twice, was charged with the wrong amount, or if you paid for goods or services that were never delivered.
+
+2. Time limits
+- Unauthorised or fraudulent electronic transactions must be reported immediately and in any case as soon as you notice them. Your liability depends on how quickly you report (see section 4).
+- All other card disputes (duplicate charge, wrong amount, goods not received, cancelled service still charged) must be raised within 60 days of the statement date on which the transaction first appeared. Disputes raised after 60 days cannot be accepted because the card network chargeback window will have closed.
+
+3. How to report
+- In the mobile app: Cards > Select card > Report a transaction. This also blocks the card instantly.
+- 24x7 phone banking: 1800-000-0000 (toll free).
+- At any branch, using dispute form DSP-01.
+You receive a complaint reference number by SMS immediately. Keep it for follow-up.
+
+--- Page 2 ---
+
+4. Customer liability for unauthorised transactions
+- Reported within 3 working days of receiving the transaction alert: zero liability; the full amount is refunded.
+- Reported within 4 to 7 working days: liability limited to the transaction amount or INR 10,000 for Basic Savings accounts, INR 25,000 for other savings accounts, whichever is lower.
+- Reported after 7 working days: liability is decided under the bank's board-approved policy after investigation.
+- If the loss is due to the customer sharing a PIN, OTP or password, the customer bears the full loss until the transaction is reported.
+
+5. Provisional credit and resolution
+For eligible unauthorised transactions, Aurora Bank credits the disputed amount to your account as a provisional (shadow) credit within 10 working days of your report. The dispute is resolved and the customer informed within 90 days. If the investigation shows the transaction was genuine, the provisional credit is reversed with 7 days' notice.
+
+6. Documents
+For disputes above INR 50,000 or any fraud involving a stolen card, attach a copy of the police complaint (FIR). For goods not received, attach proof of cancellation or communication with the merchant.
+
+--- Page 3 ---
+
+7. Declined card transactions
+A card payment can be declined for several reasons. The most common are: insufficient balance in the linked account; international usage not enabled for an overseas or foreign-currency payment; the daily ATM or shopping limit has been reached; the card is blocked or expired; or an incorrect PIN was entered. Entering a wrong PIN three times in a row locks the card for 24 hours; it unlocks automatically, or immediately if you reset the PIN in the app. The decline reason is shown in the app under Cards > Transaction history. Aurora Bank staff and the assistant will never ask for your full card number, CVV, PIN or OTP.
+
+8. Escalation
+If you are not satisfied with the resolution, write to the Principal Nodal Officer through the Grievance section of the app. If a complaint is not resolved within 30 days, you may approach the Banking Ombudsman.
