@@ -233,6 +233,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .msg .answer { white-space: pre-wrap; }
 .msg .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
 .cite { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: rgba(63,213,255,.12); border: 1px solid rgba(63,213,255,.35); color: var(--accent-2); font-weight: 600; }
+.cite svg { width: 14px; height: 14px; flex: none; }
 .usage { font-size: 11.5px; color: var(--text-3); margin-top: 8px; font-variant-numeric: tabular-nums; }
 .disclaimer { font-size: 11.5px; color: var(--text-3); margin-top: 8px; font-style: italic; }
 .masked-q { font-size: 12px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,200,87,.1); border: 1px dashed rgba(255,200,87,.4); color: var(--warn); }

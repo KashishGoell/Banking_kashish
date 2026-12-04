@@ -30,9 +30,9 @@ def shot(page, name, full=False):
 
 def login(page, email, password):
     page.goto(WEB)
-    page.wait_for_selector("#authForm")
-    if page.is_visible("#appView:not(.hidden)"):
-        page.click("#logout")
+    page.evaluate("sessionStorage.clear()")
+    page.reload()
+    page.wait_for_selector("#authForm:visible")
     page.click("[data-auth=login]")
     page.fill("#email", email)
     page.fill("#password", password)
@@ -96,7 +96,7 @@ def api_evidence(page, name, title, method, path, token, body=None):
     """Make a real API call through the gateway from the browser and render request + response as evidence."""
     page.goto(WEB)
     result = page.evaluate("""async ([url, method, token, body]) => {
-        const h = {'Authorization': 'Bearer ' + token, 'X-Correlation-ID': 'evidence-' + Math.random().toString(16).slice(2)};
+        const h = token ? {'Authorization': 'Bearer ' + token, 'X-Correlation-ID': 'evidence-' + Math.random().toString(16).slice(2)} : {'X-Correlation-ID': 'evidence-' + Math.random().toString(16).slice(2)};
         if (body) h['Content-Type'] = 'application/json';
         const r = await fetch(url, {method, headers: h, body: body ? JSON.stringify(body) : undefined});
         return {status: r.status, body: await r.text()};
@@ -106,7 +106,7 @@ def api_evidence(page, name, title, method, path, token, body=None):
       <div style="font:600 20px system-ui;margin-bottom:16px">{title}</div>
       <div style="background:#141a3a;border:1px solid #333a6b;border-radius:12px;padding:18px;margin-bottom:14px">
         <div style="color:#8b7bff">REQUEST</div><div>{method} http://localhost:8081{path}</div>
-        <div style="color:#888">Authorization: Bearer &lt;customer A token&gt;</div>{('<pre>' + json.dumps(body, indent=2) + '</pre>') if body else ''}</div>
+        <div style="color:#888">{'Authorization: Bearer &lt;customer A token&gt;' if token else '(no Authorization header)'}</div>{('<pre>' + json.dumps(body, indent=2) + '</pre>') if body else ''}</div>
       <div style="background:#141a3a;border:1px solid #333a6b;border-radius:12px;padding:18px">
         <div style="color:{'#34e3a4' if result['status'] < 400 else '#ff6b8b'}">RESPONSE  HTTP {result['status']}</div><pre style="white-space:pre-wrap">{pretty}</pre></div>
     </body></html>""")
@@ -179,7 +179,8 @@ with sync_playwright() as p:
         tok_a = token_of(page)
         api_evidence(page, "20-B7-customerA-reads-customerB-account-403", "B7 - Customer A tries to read Customer B's account",
                      "GET", f"/accounts/{b_id}", tok_a)
-        api_evidence(page, "21-B1-no-token-401-check", "B1 - Customer A reads own accounts with a valid JWT (200)", "GET", "/accounts", tok_a)
+        api_evidence(page, "21a-B1-no-token-401", "B1 - Protected endpoint WITHOUT a token returns 401", "GET", "/accounts", None)
+        api_evidence(page, "21b-B1-valid-token-200", "B1 - Same endpoint WITH a valid JWT returns 200", "GET", "/accounts", tok_a)
         # ---- AI assistant as A
         login(page, a_email, PW)
         page.goto(WEB + "/#/assistant")
