@@ -1,7 +1,10 @@
 # Repository with commit history
 
 $ git log --oneline --graph --decorate
-* 7fb36fb (HEAD -> main, origin/main) Real-Azure fixes, evidence screenshots, checklist tooling
+* a529de1 (HEAD -> main) Clean-clone README test evidence (45/45 on real Azure)
+* c5d3d5c (origin/main) Add per-service requirements.txt (caught by clean-clone test)
+* 5c3c79d Experiment results E1-E5 on real Azure and final configuration
+* 7fb36fb Real-Azure fixes, evidence screenshots, checklist tooling
 * 5e0d90b Documentation: README, architecture, use cases, LLM, prompts, RAG, experiments, governance
 * 253e177 Postman collection
 * 70a4151 Seed, smoke tests, env setup and CI test harness
@@ -15,7 +18,7 @@ $ git log --oneline --graph --decorate
 * 005d6a9 Project scaffolding: compose, env template, ignore rules
 
 $ git ls-files | wc -l
-142
+196
 
 $ git ls-files | head -60
 .dockerignore
@@ -33,6 +36,31 @@ docs/06-governance.md
 docs/architecture.md
 docs/evidence/README.md
 docs/evidence/SUBMISSION-CHECKLIST.md
+docs/evidence/checklist/01-repository-commit-history.png
+docs/evidence/checklist/01-repository-commit-history.txt
+docs/evidence/checklist/02-clean-clone-readme-test.txt
+docs/evidence/checklist/03-docker-compose-up-all-services.png
+docs/evidence/checklist/03-docker-compose-up-all-services.txt
+docs/evidence/checklist/04-core-banking-B1-B7.png
+docs/evidence/checklist/04-core-banking-B1-B7.txt
+docs/evidence/checklist/05-five-documents-in-azure-blob.png
+docs/evidence/checklist/05-five-documents-in-azure-blob.txt
+docs/evidence/checklist/06-vector-db-populated-no-duplicates.png
+docs/evidence/checklist/06-vector-db-populated-no-duplicates.txt
+docs/evidence/checklist/07-cited-answers-and-not-found.png
+docs/evidence/checklist/07-cited-answers-and-not-found.txt
+docs/evidence/checklist/08-token-usage-logged-every-call.png
+docs/evidence/checklist/08-token-usage-logged-every-call.txt
+docs/evidence/checklist/09-pii-masking-and-injection-blocking.png
+docs/evidence/checklist/09-pii-masking-and-injection-blocking.txt
+docs/evidence/checklist/10-audit-log-no-unmasked-pii.png
+docs/evidence/checklist/10-audit-log-no-unmasked-pii.txt
+docs/evidence/checklist/11-experiment-log-E1-E5-final-config.png
+docs/evidence/checklist/11-experiment-log-E1-E5-final-config.txt
+docs/evidence/checklist/12-no-secrets-in-repository.png
+docs/evidence/checklist/12-no-secrets-in-repository.txt
+docs/evidence/checklist/13-architecture-governance-postman.png
+docs/evidence/checklist/13-architecture-governance-postman.txt
 docs/evidence/screenshots/01-login-page.png
 docs/evidence/screenshots/02-customerB-register-form.png
 docs/evidence/screenshots/03-customerB-profile-kyc-input.png
@@ -53,29 +81,4 @@ docs/evidence/screenshots/17-customerA-dashboard-after-transfer.png
 docs/evidence/screenshots/18-customerA-statement-newest-first-running-balance.png
 docs/evidence/screenshots/19-customerA-notifications-transfer-sent.png
 docs/evidence/screenshots/20-B7-customerA-reads-customerB-account-403.png
-docs/evidence/screenshots/21a-B1-no-token-401.png
-docs/evidence/screenshots/21b-B1-valid-token-200.png
-docs/evidence/screenshots/22-assistant-page.png
-docs/evidence/screenshots/23-AI-policy-answer-with-citation.png
-docs/evidence/screenshots/24-AI-overseas-card-charges-cited.png
-docs/evidence/screenshots/25-AI-multi-document-loan-eligibility.png
-docs/evidence/screenshots/26-AI-not-found-no-model-call.png
-docs/evidence/screenshots/27-AI-tool-call-explain-transactions.png
-docs/evidence/screenshots/28-AI-PII-masked-and-injection-blocked.png
-docs/evidence/screenshots/29-AI-PII-masked-answer.png
-docs/evidence/screenshots/30-AI-out-of-scope-refused.png
-docs/evidence/screenshots/31-AI-action-request-refused.png
-docs/evidence/screenshots/32-AI-other-customer-data-refused.png
-docs/evidence/screenshots/33-AI-human-escalation-ticket.png
-docs/evidence/screenshots/34-assistant-light-theme.png
-docs/evidence/screenshots/35-customerB-dashboard-received-2500-and-notification.png
-docs/evidence/screenshots/36-mobile-responsive-login.png
-docs/evidence/smoke-test-results.md
-eval/evaluation-set.csv
-eval/evaluation-set.json
-eval/results/E1_prompt_design.csv
-postman/aurora-bank.postman_collection.json
-prompts/judge-unsupported.v1.yaml
-prompts/model-only.v1.yaml
-prompts/rag-answer.v1.yaml
 
