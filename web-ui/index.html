@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurora Bank</title>
+  <meta name="description" content="Aurora Bank - AI-enabled digital banking">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span><span class="orb orb-d"></span>
+    <div class="grain"></div>
+  </div>
+
+  <!-- ============ AUTH ============ -->
+  <main id="authView" class="auth hidden">
+    <section class="auth-hero">
+      <div class="brand big"><span class="logo">A</span><span>Aurora<b>Bank</b></span></div>
+      <h1>Banking that explains itself.</h1>
+      <p>Accounts, transfers and statements on secure microservices, plus an AI assistant that answers only from the bank's approved documents and your own data.</p>
+      <div class="chips">
+        <span class="chip"><i class="dot ok"></i>Grounded answers with citations</span>
+        <span class="chip"><i class="dot ok"></i>PII masking &amp; injection shield</span>
+        <span class="chip"><i class="dot ok"></i>Idempotent transfers</span>
+      </div>
+    </section>
+    <section class="glass auth-card">
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" data-auth="login" role="tab">Sign in</button>
+        <button class="seg-btn" data-auth="register" role="tab">Create account</button>
+      </div>
+      <form id="authForm" autocomplete="on">
+        <label class="field register-only hidden">Full name<input id="fullName" placeholder="Priya Sharma" maxlength="120"></label>
+        <label class="field">Email<input id="email" type="email" placeholder="you@example.com" required autocomplete="username"></label>
+        <label class="field">Password<input id="password" type="password" placeholder="At least 8 characters, letters + numbers" required minlength="8" autocomplete="current-password"></label>
+        <button class="btn primary full" type="submit" id="authSubmit">Sign in</button>
+        <p id="authMessage" class="form-msg" role="alert"></p>
+      </form>
+      <p class="fine">Admins sign in with the account configured in <code>.env</code>. New registrations are customers.</p>
+    </section>
+  </main>
+
+  <!-- ============ APP ============ -->
+  <div id="appView" class="shell hidden">
+    <aside class="sidebar glass">
+      <div class="brand"><span class="logo">A</span><span>Aurora<b>Bank</b></span></div>
+      <nav id="nav"></nav>
+      <div class="me">
+        <div class="avatar" id="avatar">A</div>
+        <div class="me-text"><b id="meName">-</b><small id="meRole">-</small></div>
+        <button class="icon-btn" id="logout" title="Sign out" aria-label="Sign out"></button>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header class="topbar">
+        <button class="icon-btn menu" id="menuBtn" aria-label="Menu"></button>
+        <div>
+          <p class="eyebrow" id="pageEyebrow">Overview</p>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="top-actions">
+          <span class="pill" id="healthPill" title="System health"><i class="dot"></i><span>Checking…</span></span>
+          <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme"></button>
+        </div>
+      </header>
+      <div id="content" class="content"></div>
+    </section>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
