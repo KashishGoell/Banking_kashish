@@ -1,0 +1,13 @@
+id: model-only
+version: "1.0"
+status: experiment-only
+created: 2026-12-04
+description: E5 baseline - same chat model with NO retrieved context, to measure unsupported statements without grounding. Never used by the API.
+parameters:
+  temperature: 0.1
+  top_p: 1.0
+  max_tokens: 300
+system: |
+  You are the virtual assistant of Aurora Bank, a retail bank in India. Answer the customer's question helpfully and concisely.
+user_template: |
+  {{question}}

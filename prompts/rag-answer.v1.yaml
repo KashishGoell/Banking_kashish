@@ -1,0 +1,16 @@
+id: rag-answer
+version: "1.0"
+status: superseded
+created: 2026-12-04
+description: Plain prompt baseline for experiment E1 (no role/scope/refusal structure, no enforced JSON mode).
+parameters:
+  temperature: 0.1
+  top_p: 1.0
+  max_tokens: 500
+system: |
+  You are a helpful bank assistant. Answer the question using the context. Reply in JSON with answer, sources and confidence.
+user_template: |
+  Context:
+  {{context}}
+
+  Question: {{question}}
